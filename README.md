@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Cashflow360
+
+Cashflow360 is a secure multi-user SaaS expense tracker focused on Bangladesh users (BDT currency), built with Next.js + Firebase + PWA + 2D/3D analytics.
 
 ## Getting Started
 
-First, run the development server:
+1) Install dependencies:
+
+```bash
+npm install
+```
+
+2) Set up Firebase env:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill `.env.local` with your Firebase web app keys.
+
+3) Start development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Implemented Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Email/password and Google login with Firebase Auth
+- Per-user expense isolation (`users/{uid}/expenses`)
+- Expense CRUD with validation and BDT totals
+- 2D analytics (line, bar, pie) with Chart.js
+- 3D dashboard visual with Three.js
+- Offline-first local cache + queued sync using IndexedDB (Dexie)
+- Theme toggle, responsive modern glassmorphism UI
+- PWA manifest + service worker integration
 
-## Learn More
+## Security Setup (Required)
 
-To learn more about Next.js, take a look at the following resources:
+Deploy `firestore.rules`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Mobile Deployment
 
-## Deploy on Vercel
+For Android release:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. `npm run build`
+2. Use Capacitor (`npx cap init`, `npx cap add android`, `npx cap sync`)
+3. Build AAB/APK from Android Studio
+4. Publish to Play Store
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Recommended Next Improvements
+
+- Add budget limits + push notifications
+- Add CSV/PDF exports
+- Add edit flow and advanced filters
+- Add unit/integration tests for auth and sync
